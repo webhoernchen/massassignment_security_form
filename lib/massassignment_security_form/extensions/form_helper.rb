@@ -31,6 +31,23 @@ module MassassignmentSecurityForm
         super(object_name, method, *args)
       end
 
+      # Rails 8.0 made checkbox and textarea the methods, with check_box and text_area as their
+      # aliases, and its FormBuilder calls the new names, past the hooks above. A direct call of
+      # an old name still passes its own hook only: the alias calls the original method.
+      if ActionView::Helpers::FormHelper.method_defined?(:checkbox)
+        def checkbox(object_name, method, *args)
+          _add_form_field(object_name, method)
+          super(object_name, method, *args)
+        end
+      end
+
+      if ActionView::Helpers::FormHelper.method_defined?(:textarea)
+        def textarea(object_name, method, *args)
+          _add_form_field(object_name, method)
+          super(object_name, method, *args)
+        end
+      end
+
       def radio_button(object_name, method, *args)
         _add_form_field(object_name, method)
         super(object_name, method, *args)
